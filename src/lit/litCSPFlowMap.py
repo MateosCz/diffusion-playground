@@ -325,7 +325,7 @@ class LitCSPFlowMap(L.LightningModule):
             pi = self.pi
         # return self.flow_map.sample_euler(graph0, pi, n_steps=n_steps, t_max_clip=0.99, pc=True, pc_steps=2)
         pc = False
-        return self.flow_map.sample(graph0, pi, n_steps=n_steps, t_max_clip=1, pc=pc, pc_steps=3)
+        return self.flow_map.sample(graph0, pi, n_steps=n_steps, t_max_clip=1, pc=pc, pc_steps=1)
 
     def configure_optimizers(self):
         # parameters = [parameter for parameter in self.parameters() if parameter.requires_grad]

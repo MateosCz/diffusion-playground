@@ -160,8 +160,7 @@ training and evaluation entry points default to `data/mp-20`.
 Fresh training fits the selected subatomic encoding once. Every Lightning
 checkpoint saves its complete `type_encoding_state` and fixed element lookup
 buffers for both the predictor and EMA. Evaluation, weight initialization and
-training resume restore that state without fitting PCA again. Eval prints the
-encoding state hash so runs on different machines can be compared.
+training resume restore that state without fitting PCA again.
 
 Legacy learned-embedding checkpoints are detected automatically by the CSP eval
 entry point. It reconstructs the original `Ambient_CSPNet`, restores its learned
@@ -174,15 +173,13 @@ For a one-off evaluation, add
 For a portable checkpoint, run this on the training server:
 
 ```bash
-python -m src.litTrain.migrateCSPEncoding \
+python -m src.litTrain.migrateCSPTypeEncoding \
   --ckpt /path/to/old.ckpt \
   --type-encoding-state data/mp-20/tokenized/subatomic_tokenizer_pca_16.pt \
   --output /path/to/portable.ckpt
 ```
 
-The migration preserves trained weights and optimizer state and writes a new
-file. An optional `--expected-encoding-sha256 HASH` checks the original encoding's
-canonical hash. Then copy the portable checkpoint to another machine and run:
+Then copy the portable checkpoint to another machine and run:
 
 ```bash
 python -m src.litTrain.evalLitCSPFlowMap \
@@ -194,3 +191,7 @@ The raw dataset and lattice normalization statistics are still required. To
 initialize or resume training from a legacy checkpoint, set
 `type_encoding_state_path` in `trainLitCSPFlowMap.py` to its original encoding file;
 new checkpoints restore their embedded encoding automatically.
+
+CSP evaluation checks generated lattice parameters and periodic geometry before
+structure matching. Invalid generations keep their sample slots and count as
+misses. Best-of-N selection uses the same validity checks as the final metrics.

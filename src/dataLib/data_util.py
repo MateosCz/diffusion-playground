@@ -128,9 +128,6 @@ def PyGData_to_Structure(
     transform_angles=None,
     transform_positions=None,
 ):
-    from src.dataLib.preprocessCSV import lattice_params_to_matrix
-    from pymatgen.core import Lattice, Structure
-
     # The lattice is diffused as the concatenated vector `l` = [lengths, angles],
     # while `lengths`/`angles` keep their original (unnoised) values. Prefer `l`
     # so noised samples reflect the updated lattice; fall back to the split keys.
@@ -154,6 +151,10 @@ def PyGData_to_Structure(
     else:
         angles = torch.rad2deg(torch.arctan(tan_angles) + torch.pi / 2.0).numpy()
 
+    # Evaluate the joint angle constraint in double precision to retain skew cells.
+    lengths = np.asarray(lengths, dtype=np.float64)
+    angles = np.asarray(angles, dtype=np.float64)
+
     x = torch.as_tensor(data.x).detach().cpu()
     if transform_positions is not None:
         frac_coords = transform_positions.invert_one(x.numpy())
@@ -161,11 +162,22 @@ def PyGData_to_Structure(
         frac_coords = angle_to_pos(wrap_angle(x)).numpy()
 
     numbers = torch.as_tensor(data.h).detach().cpu().numpy()
-    # lattice = lattice_params_to_matrix(*lengths, *angles)
+
+    if (not np.isfinite(lengths).all() or not np.isfinite(angles).all()
+            or (lengths <= 0).any() or (angles <= 0).any() or (angles >= 180).any()
+            or not np.isfinite(frac_coords).all()): # all lengths should be positive and finite, all angles should be positive and finite and less than 180 degrees.
+        raise ValueError("Crystal has invalid lengths, angles or coordinates.")
+    cos_alpha, cos_beta, cos_gamma = np.cos(np.deg2rad(angles))
+    gram_det = (
+        1 + 2 * cos_alpha * cos_beta * cos_gamma
+        - cos_alpha**2 - cos_beta**2 - cos_gamma**2
+    ) # the determinant of the Gram matrix should be positive and finite.
+    # the volume of the unit cell is V^2 = (abc)^2*gram_det, so gram_det should be positive and finite.
+    if not np.isfinite(gram_det) or gram_det <= 0:
+        raise ValueError("Crystal angles cannot form a positive-volume lattice.")
 
     return Structure(
-        # lattice=Lattice(lattice),
-        lattice=Lattice.from_parameters(a=a,b=b,c=c,alpha=alpha,beta=beta,gamma=gamma),
+        lattice=Lattice.from_parameters(*lengths, *angles),
         species=numbers,
         coords=frac_coords,
         coords_are_cartesian=False,
@@ -185,12 +197,16 @@ def kldm_output_to_structures_one(
         h=graph.h,
         l=torch.as_tensor(l0).reshape(1, -1),
     )
-    return PyGData_to_Structure(
-        data,
-        transform_lengths=transform_lengths,
-        transform_angles=transform_angles,
-        transform_positions=transform_positions,
-    ).get_sorted_structure()
+    try:
+        return PyGData_to_Structure(
+            data,
+            transform_lengths=transform_lengths,
+            transform_angles=transform_angles,
+            transform_positions=transform_positions,
+        ).get_sorted_structure()
+    except (ValueError, OverflowError, FloatingPointError, np.linalg.LinAlgError):
+        # Preserve the sample slot: invalid generations count as misses.
+        return None
 
 
 def kldm_output_to_structures_batch(

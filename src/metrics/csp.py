@@ -31,10 +31,12 @@ class CSPMetrics:
                 if v:
                     try:
                         rms = self.matcher.get_rms_dist(si, st)
-                    except np.linalg.LinAlgError:
+                    except (np.linalg.LinAlgError, ValueError, ZeroDivisionError, OverflowError):
                         # Early samples can have lattices that pass basic validity
                         # checks but are too ill-conditioned for Niggli reduction.
-                        rms = None
+                        rms = None 
+                    if rms is not None and not np.isfinite(rms).all():
+                        rms = None # if the rms is infinite, set it to None.
                     m = int(rms is not None)
 
                     if rms is not None:
