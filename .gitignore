@@ -5,7 +5,6 @@ src/__pycache__/
 *.s
 *.out
 data/*/*.pt
-/checkpoints/
 /src/SDECourse_exercises/
 /reports
 .DS_Store
@@ -16,3 +15,33 @@ checkpoints/
 *.out
 *.err
 data/*/tokenized/*
+
+# Keep training outputs ignored while allowing the notebooks' selected weights.
+!/checkpoints/
+/checkpoints/**
+!/checkpoints/**/
+
+# flat_torus_1d.ipynb
+!/checkpoints/20260924_194307/RGVFMMLP_checkerboard_8_fractional_extrinsic_raw_no_res_unnormalized_loss_weight_euclidean_loss/rgvfm_mlp_distribution_0124-0.118896.ckpt
+
+# flat_torus_2d.ipynb
+!/checkpoints/20260916_042838/RGVFMMLP_checkerboard_4x4_fractional_extrinsic_raw_res_scale_0.1_unnormalized_loss_weight/rgvfm_mlp_distribution_1449-0.093262.ckpt
+!/checkpoints/20260914_145123/RGVFMMLP_checkerboard_fractional_extrinsic_no_res_unnormalized_loss_weight/rgvfm_mlp_distribution_1999-0.122314.ckpt
+!/checkpoints/20260915_182654/RGVFMMLP_checkerboard_4x4_fractional_extrinsic_raw_no_res_unnormalized_loss_weight/rgvfm_mlp_0695-0.162237.ckpt
+!/checkpoints/20260918_120239/RGVFMMLP_checkerboard_4x4_fractional_extrinsic_raw_no_res_unnormalized_loss_weight_euclidean_loss/rgvfm_mlp_distribution_1949-0.112549.ckpt
+!/checkpoints/20260918_155930/RGVFMMLP_checkerboard_4x4_fractional_extrinsic_raw_res_scale_0.01_unnormalized_loss_weight_euclidean_loss/rgvfm_mlp_distribution_1974-0.090576.ckpt
+!/checkpoints/20260918_170249/RGVFMMLP_checkerboard_4x4_fractional_extrinsic_sincos_no_res_unnormalized_loss_weight_geodesic_loss/rgvfm_mlp_distribution_0324-0.347900.ckpt
+!/checkpoints/20260918_175858/RFMMLP_checkerboard_4x4_fractional_sincos_no_res/rfm_mlp_distribution_1474-0.074219.ckpt
+!/checkpoints/20261006_130224/FracFlowMap_checkerboard_4x4_extrinsic_eta_0.5/flowmap_0855-3.237995.ckpt
+
+# pacman_rfm_rgvfm_analysis.ipynb
+!/checkpoints/20260910_114322/RGVFMMLP_pacman_fractional_res_scale_0.01_unnormalized_loss_weight/rgvfm_mlp_1623-0.147599.ckpt
+!/checkpoints/20260916_040451/RFMMLP_pacman_fractional/last.ckpt
+
+# shape_analysis.ipynb
+!/wandb_logs/
+/wandb_logs/**
+!/wandb_logs/diffusion-playground/
+!/wandb_logs/diffusion-playground/k35ib6qe/
+!/wandb_logs/diffusion-playground/k35ib6qe/checkpoints/
+!/wandb_logs/diffusion-playground/k35ib6qe/checkpoints/epoch=199-step=6400.ckpt
